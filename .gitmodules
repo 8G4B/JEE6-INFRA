@@ -10,3 +10,6 @@
 [submodule "apps/JEE6-FILTER"]
 	path = apps/JEE6-FILTER
 	url = https://github.com/8G4B/JEE6-FILTER.git
+[submodule "apps/JEE6-LEGAL"]
+	path = apps/JEE6-LEGAL
+	url = https://github.com/zaewc/JEE6-LEGAL.git
