@@ -52,9 +52,7 @@ services:
       start_period: 10s
 
   llm:
-    # GPU(NVIDIA) 가 있는 호스트에서만 기동한다.
-    # 기본 배포에서는 제외되며, 띄우려면: docker compose --profile gpu up -d
-    profiles: ["gpu"]
+    # Requires an NVIDIA GPU on the deployment host.
     build:
       context: ../apps/JEE6-LLM
       dockerfile: dockerfile
@@ -66,7 +64,7 @@ services:
       - ./env/llm.env
     entrypoint: []
     command: >
-      sh -c "vllm serve $${MODEL_NAME} --host 0.0.0.0 --port $${PORT}
+      sh -c "vllm serve $${MODEL_NAME} --host 127.0.0.1 --port $${PORT}
       --gpu-memory-utilization 0.95 --max-model-len 4096 --quantization awq_marlin
       --enable-prefix-caching"
     volumes:
@@ -125,6 +123,7 @@ services:
     environment:
       - DB_HOST=127.0.0.1
       - DB_PORT=3306
+      - VLLM_BASE_URL=http://127.0.0.1:10000/v1
       - API_GATEWAY_URL=http://127.0.0.1:6974
       - FILTER_API_URL=http://127.0.0.1:6975
       - MEAL_CACHE_PATH=/data/meal/weeks.json
@@ -136,6 +135,8 @@ services:
       api:
         condition: service_healthy
       filter:
+        condition: service_healthy
+      llm:
         condition: service_healthy
 
 volumes:
